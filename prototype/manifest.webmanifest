@@ -1,0 +1,19 @@
+{
+  "id": "./",
+  "name": "WorldRadar 世界雷达",
+  "short_name": "WorldRadar",
+  "lang": "zh-CN",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#102a24",
+  "theme_color": "#102a24",
+  "icons": [
+    {
+      "src": "./radar.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any"
+    }
+  ]
+}

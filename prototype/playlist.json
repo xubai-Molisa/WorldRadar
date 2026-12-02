@@ -1,0 +1,59 @@
+{
+  "edition": "wr01-handpicked-01",
+  "videos": [
+    {
+      "id": "valentin_hammoudi_how_tall_can_a_tree_grow",
+      "title": "树能长到多高？",
+      "creator": "Valentin Hammoudi · TED-Ed",
+      "category": "自然科学",
+      "seconds": 266,
+      "reason": "把「为什么树长不到无限高」变成一次轻松的物理观察。",
+      "url": "https://www.ted.com/talks/valentin_hammoudi_how_tall_can_a_tree_grow"
+    },
+    {
+      "id": "simone_giertz_why_you_should_make_useless_things",
+      "title": "为什么要造一些没用的东西？",
+      "creator": "Simone Giertz · TED",
+      "category": "工程创意",
+      "seconds": 708,
+      "reason": "看一位发明者用故意不实用的机器，找回动手做东西的快乐。",
+      "url": "https://www.ted.com/talks/simone_giertz_why_you_should_make_useless_things"
+    },
+    {
+      "id": "derek_sivers_how_to_start_a_movement",
+      "title": "一场行动如何从一个人变成一群人？",
+      "creator": "Derek Sivers · TED",
+      "category": "社会观察",
+      "seconds": 172,
+      "reason": "不到三分钟，观察第一个跟随者如何改变局面。",
+      "url": "https://www.ted.com/talks/derek_sivers_how_to_start_a_movement"
+    },
+    {
+      "id": "terry_moore_how_to_tie_your_shoes",
+      "title": "系鞋带居然也有个小反转",
+      "creator": "Terry Moore · TED",
+      "category": "意外发现",
+      "seconds": 162,
+      "reason": "每天都做的动作，换个方向可能就会不一样。",
+      "url": "https://www.ted.com/talks/terry_moore_how_to_tie_your_shoes"
+    },
+    {
+      "id": "matt_cutts_try_something_new_for_30_days",
+      "title": "用 30 天试一件新鲜事",
+      "creator": "Matt Cutts · TED",
+      "category": "生活实验",
+      "seconds": 190,
+      "reason": "从一个很小的变化切入，看看一项尝试怎样留在日常里。",
+      "url": "https://www.ted.com/talks/matt_cutts_try_something_new_for_30_days"
+    },
+    {
+      "id": "tim_urban_inside_the_mind_of_a_master_procrastinator",
+      "title": "拖延者的脑袋里在上演什么？",
+      "creator": "Tim Urban · TED",
+      "category": "心理与生活",
+      "seconds": 834,
+      "reason": "用手绘和故事解释拖延，适合休息时看看。",
+      "url": "https://www.ted.com/talks/tim_urban_inside_the_mind_of_a_master_procrastinator"
+    }
+  ]
+}

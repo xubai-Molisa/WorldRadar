@@ -28,4 +28,10 @@ WorldRadar 想保留这种偶然发现：你可以看到一个刚开源的 GitHu
 2. 让「想多看这类」「这条没意思」之类的反馈影响推荐，同时保留跨领域发现。
 3. 试做短音频或带配音、图表的可视化解说，补上有原始资料却没有合适视频的主题。
 
-**项目状态：构想与原型规划阶段。** 上述功能是路线图，目前尚无可运行版本。
+**项目状态：WR-01 手机网页原型。** 当前是手选片单，不是每日自动更新的正式版本，也不是安卓 APK。
+
+```sh
+python -m http.server 8000 --bind 127.0.0.1 --directory prototype
+```
+
+打开 `http://127.0.0.1:8000/`。规则测试：`node --test prototype/edition.test.mjs`。启动服务后，如已安装 Playwright 及其 Chromium，可用 `node prototype/smoke.mjs` 复验窄屏和跳转。真机和播放验证清单见 [PROJECT_STATE.md](PROJECT_STATE.md)，全量路线图见 [实施计划](docs/IMPLEMENTATION_PLAN.md)。
