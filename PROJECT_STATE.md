@@ -27,3 +27,8 @@
 - Android 上的 B 站卡提供「用焦点哔哩打开」，按 [Chrome Intent 文档](https://developer.chrome.com/docs/android/intents) 指向[焦点哔哩稳定版](https://github.com/L1Xu4n/FocuBili/blob/v1.9.0/android/app/src/main/AndroidManifest.xml#L76-L103)，不自动触发，不面向预览版。也保留 B 站原页与复制原链接，自动复制失败可长按复制。
 - 真机试用：电脑和手机连同一个你信任的 Wi-Fi，只在测试期间用 `py -m http.server 8000 --bind 0.0.0.0 --directory prototype` 启动。用 `ipconfig` 找电脑 Wi-Fi 的 IPv4 地址，手机 Chrome 打开 `http://电脑的IPv4:8000/`。按需仅为受信任的专用网络放行，测试完 Ctrl+C。若局域网隔离或阻断，用已授权的 HTTPS 测试入口，不要关闭防火墙。
 - 在手机上点「用焦点哔哩打开」，看是否直接到这一条视频并播放；返回后试一次复制原链接。普通局域网 HTTP 可能不支持自动复制或离线缓存，长按复制是预期降级。尚未在 Android 真机确认唤起及播放。
+
+## 真机结果与 WR-02 首轮
+
+- 许白确认实际 Android 手机从 WorldRadar 点击「用焦点哔哩打开」后直接播放了指定 B 站视频（2026-12-02）。设备型号、版本、耗时未提供；未装应用和复制降级仍未真机验收。
+- WR-02 来源探针支持固定样例和真实请求。NASA、GitHub Releases、Crossref 与已知 TED 视频页的一轮实连均返回 HTTP 200，详情见 [来源契约](docs/SOURCES.md) 和 [调研进度](docs/RESEARCH.md)。还没有自动发现或每日生成片单。
