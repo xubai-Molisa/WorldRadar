@@ -1,4 +1,4 @@
-import { formatDuration, safeVideoUrl, validateEdition } from './edition.mjs';
+import { formatDuration, focuBiliIntent, safeVideoUrl, validateEdition } from './edition.mjs';
 
 const status = document.querySelector('#edition');
 const list = document.querySelector('#videos');
@@ -33,6 +33,12 @@ function renderVideo(v) {
   const link = add(actions, 'a', '打开原视频');
   link.href = url;
   link.setAttribute('aria-label', `打开原视频：${v.title}`);
+  const intent = focuBiliIntent(url);
+  if (intent && /Android/i.test(navigator.userAgent)) {
+    const openApp = add(actions, 'a', '用焦点哔哩打开');
+    openApp.href = intent;
+    openApp.setAttribute('aria-label', `用焦点哔哩打开：${v.title}`);
+  }
   const button = add(actions, 'button', '复制原链接');
   button.type = 'button';
   button.setAttribute('aria-label', `复制原链接：${v.title}`);
@@ -48,7 +54,7 @@ function renderVideo(v) {
     try {
       await navigator.clipboard.writeText(url);
       manual.hidden = true;
-      notice.textContent = new URL(url).hostname === 'www.bilibili.com'
+      notice.textContent = intent
         ? '已复制，可打开焦点哔哩。' : '已复制原链接。';
     } catch {
       manual.hidden = false;

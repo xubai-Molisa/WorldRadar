@@ -14,6 +14,16 @@ export function safeVideoUrl(value) {
   return null;
 }
 
+// Build the intent from the validated BV path only, never from playlist fragments or parameters.
+export function focuBiliIntent(value) {
+  const safe = safeVideoUrl(value);
+  if (!safe) return null;
+  const url = new URL(safe);
+  if (url.hostname !== 'www.bilibili.com') return null;
+  const path = url.pathname.endsWith('/') ? url.pathname : url.pathname + '/';
+  return `intent://www.bilibili.com${path}#Intent;scheme=https;package=com.focubili.app;end`;
+}
+
 export function validateEdition(edition) {
   if (!edition || !Array.isArray(edition.videos) || edition.videos.length > 10) {
     throw new Error('invalid playlist');

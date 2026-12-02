@@ -1,7 +1,7 @@
 /* WR-01: cache the fixed first-party prototype only, never video or user data. */
 const root = new URL(self.registration.scope);
 const prefix = 'worldradar-wr01:' + root.href + ':';
-const version = prefix + '1';
+const version = prefix + '2';
 const shell = new URL('index.html', root).href;
 const assets = [
   'index.html', 'style.css', 'app.mjs', 'edition.mjs',

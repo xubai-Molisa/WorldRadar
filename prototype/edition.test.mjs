@@ -1,7 +1,7 @@
 import { readFileSync } from 'node:fs';
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { validateEdition, safeVideoUrl, formatDuration } from './edition.mjs';
+import { validateEdition, safeVideoUrl, formatDuration, focuBiliIntent } from './edition.mjs';
 const edition = JSON.parse(readFileSync(new URL('./playlist.json', import.meta.url)));
 const first = edition.videos[0];
 test('hand-picked edition has 6–10 links and multiple categories', () => {
@@ -22,4 +22,13 @@ test('reject bad durations, duplicate IDs and non-source links', () => {
 test('allows an empty edition and canonical Bilibili watch links', () => {
   assert.equal(validateEdition({videos:[]}),0);
   assert.equal(safeVideoUrl('https://www.bilibili.com/video/BV1xmA2eMEFF/'),'https://www.bilibili.com/video/BV1xmA2eMEFF/');
+});
+test('only validated Bilibili paths are allowed to target stable FocuBili', () => {
+  const video = 'https://www.bilibili.com/video/BV1xmA2eMEFF';
+  const expected = 'intent://www.bilibili.com/video/BV1xmA2eMEFF/#Intent;scheme=https;package=com.focubili.app;end';
+  assert.equal(focuBiliIntent(video), expected);
+  assert.equal(focuBiliIntent(video + '/?next=foo#Intent;package=other;end'), expected);
+  for (const invalid of [first.url, video + '/foo', 'https://example.com/video/BV1xmA2eMEFF', null]) {
+    assert.equal(focuBiliIntent(invalid), null);
+  }
 });

@@ -1,5 +1,5 @@
 {
-  "edition": "wr01-handpicked-01",
+  "edition": "wr01-handpicked-02",
   "videos": [
     {
       "id": "valentin_hammoudi_how_tall_can_a_tree_grow",
@@ -9,6 +9,15 @@
       "seconds": 266,
       "reason": "把「为什么树长不到无限高」变成一次轻松的物理观察。",
       "url": "https://www.ted.com/talks/valentin_hammoudi_how_tall_can_a_tree_grow"
+    },
+    {
+      "id": "bili-BV1xmA2eMEFF",
+      "title": "大语言模型的简要解释",
+      "creator": "3Blue1Brown · 哔哩哔哩",
+      "category": "AI",
+      "seconds": 478,
+      "reason": "用动画讲清聊天模型在做什么，不必先懂矩阵。",
+      "url": "https://www.bilibili.com/video/BV1xmA2eMEFF/"
     },
     {
       "id": "simone_giertz_why_you_should_make_useless_things",
@@ -36,15 +45,6 @@
       "seconds": 162,
       "reason": "每天都做的动作，换个方向可能就会不一样。",
       "url": "https://www.ted.com/talks/terry_moore_how_to_tie_your_shoes"
-    },
-    {
-      "id": "matt_cutts_try_something_new_for_30_days",
-      "title": "用 30 天试一件新鲜事",
-      "creator": "Matt Cutts · TED",
-      "category": "生活实验",
-      "seconds": 190,
-      "reason": "从一个很小的变化切入，看看一项尝试怎样留在日常里。",
-      "url": "https://www.ted.com/talks/matt_cutts_try_something_new_for_30_days"
     },
     {
       "id": "tim_urban_inside_the_mind_of_a_master_procrastinator",

@@ -20,3 +20,10 @@
 1. 用 Android Chrome 真机从首页点开原视频并返回，记录设备、Chrome 版本、网络、是否另需登录和点击到播放的耗时。补测无 App、慢网、失效链接和强退。iOS Safari 后测。
 2. 在稳定且获准的渠道核对 B 站视频与可信时长，加入真实样片，测试焦点哔哩复制降级。只有真机验证后才标记一键唤起可用。
 3. 收一条真实使用反馈，再按实施计划进入来源契约和自动选片。不把手选样片当作自动化成果。
+
+## WR-01：B 站与焦点哔哩真机试用
+
+- Windows 原型已由许白试过。第二期保留 6 条、共 43:40：以 3Blue1Brown 的一条 B 站官方双语视频替换原来的生活实验样片。原视频页 HTTP 200，页面 VideoObject 与 `video:duration` 均为 478 秒（2026-12-02 核验）；这只核对了素材和时长，不代表能在每台设备播放。
+- Android 上的 B 站卡提供「用焦点哔哩打开」，按 [Chrome Intent 文档](https://developer.chrome.com/docs/android/intents) 指向[焦点哔哩稳定版](https://github.com/L1Xu4n/FocuBili/blob/v1.9.0/android/app/src/main/AndroidManifest.xml#L76-L103)，不自动触发，不面向预览版。也保留 B 站原页与复制原链接，自动复制失败可长按复制。
+- 真机试用：电脑和手机连同一个你信任的 Wi-Fi，只在测试期间用 `py -m http.server 8000 --bind 0.0.0.0 --directory prototype` 启动。用 `ipconfig` 找电脑 Wi-Fi 的 IPv4 地址，手机 Chrome 打开 `http://电脑的IPv4:8000/`。按需仅为受信任的专用网络放行，测试完 Ctrl+C。若局域网隔离或阻断，用已授权的 HTTPS 测试入口，不要关闭防火墙。
+- 在手机上点「用焦点哔哩打开」，看是否直接到这一条视频并播放；返回后试一次复制原链接。普通局域网 HTTP 可能不支持自动复制或离线缓存，长按复制是预期降级。尚未在 Android 真机确认唤起及播放。

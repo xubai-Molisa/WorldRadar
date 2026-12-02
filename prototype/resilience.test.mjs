@@ -2,7 +2,7 @@ import { chromium, devices } from 'playwright';
 import assert from 'node:assert/strict';
 const browser = await chromium.launch({executablePath: process.env.CHROMIUM_PATH || undefined});
 const base = process.env.WORLDRADAR_URL || 'http://127.0.0.1:8000/';
-const total = '38:52 / 45:00';
+const total = '43:40 / 45:00';
 try {
   const mobile = await browser.newContext(devices['Pixel 7']);
   const page = await mobile.newPage();
@@ -34,9 +34,9 @@ try {
   await recovery.getByRole('button',{name:'重试加载'}).click();
   await recovery.getByText(total).waitFor();
   assert.equal(await recovery.getByRole('listitem').count(),6);
-  await recovery.getByRole('button',{name:/复制原链接：树/}).click();
+  await recovery.getByRole('button',{name:/复制原链接：大语言模型/}).click();
   await recovery.getByText(/未能自动复制/).waitFor();
-  const manual = recovery.getByRole('textbox',{name:/可手动复制的原链接：树/});
-  assert.equal(await manual.inputValue(),await recovery.getByRole('link',{name:/打开原视频：树/}).getAttribute('href'));
+  const manual = recovery.getByRole('textbox',{name:/可手动复制的原链接：大语言模型/});
+  assert.equal(await manual.inputValue(),await recovery.getByRole('link',{name:/打开原视频：大语言模型/}).getAttribute('href'));
   console.log('WR-01: offline reload, online recovery, retry after HTTP 503, and denied clipboard fallback passed.');
 } finally { await browser.close(); }
