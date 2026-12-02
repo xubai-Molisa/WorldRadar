@@ -22,3 +22,9 @@ py -m unittest sources.test_probe -v
 - 结果字段按 `source/kind/id/title/url/published/duration_seconds` 输出。前三类只是选题线索，时长为 null；不能直接塞进 45 分钟片单。
 - 每个来源独立报告：`ok` 有可用记录；`empty` 上游可读但为空；`invalid` 有行但没有符合契约的记录；`unavailable` 请求、文件或整体结构失败。命令在有非 ok 来源时返回 1，但保留其他源的输出。429 不重试，也不会偷偷转为固定样例。样例仅用于验证代码。
 - 每份 live 输出包含请求地址、HTTP 状态和响应 SHA-256。实连样本哈希：NASA `757172cb68d84dd81586695edd40bb7ee1d09ef0f925a59d84732f54ef0a1e64`；GitHub `9a39761b52ef443e7d685693611b54c9554e014847fc6f130aa9be18df269787`；Crossref `86514cf417bab590e432d282e2bb86a91e9147012e3a1ce3626b0d66099276fb`；TED `5ada1664373d94e75e0141d3cacfd0ba518ec1bc83855f8438ad933de1b592a8`。上游实时变化，复验不要求哈希相同。仓库只保存小型测试样例和响应证据，不保存第三方整页。
+
+## 自动发现视频试验：NASA JPL
+
+- [发布方公布的 HD 视频 RSS](https://www.jpl.nasa.gov/rss/) 提供视频原页、发布时间和部分时长。2026-12-02 首次公开请求返回 HTTP 200，随后 Python CLI 与独立复查均收到 HTTP 202 空响应。以下计数基于首次抓取的 RSS 快照；前 20 条中 18 条有可解析时长，2 条因为缺时长而跳过。前 20 条里没有过去 180 天的新片，不适合充当今日新视频源，可作为有明确关联的背景素材候选。原响应 SHA-256 为 `15a2bfaaeecfd1452e1ec3dbd7210ee76348a8bca8e7be8e56b408ff8cfbd944`。
+- 只保留发布方 `/videos/` 原页与可核对的时长，不下载媒体。真实固定样本截取了前四项的最小字段：[月球协作车](https://www.jpl.nasa.gov/videos/nasas-cadre-mini-rovers-to-explore-the-moon-as-a-team/) 67 秒、[底片修复](https://www.jpl.nasa.gov/videos/preserving-the-past-restoring-damaged-photo-negatives/) 53 秒，另外两项缺时长。用同一原视频链接测试正例；同主题的任务介绍页、另一条实拍内容、无时长视频都是反例。这只能验证保守的链接匹配规则，不代表新闻与视频已经自动关联。
+- `py -m sources.video_discovery --live --as-of 2026-12-02` 探测真实 RSS，报告新旧子集，不写入今日片单。省略 `--live` 用仓库固定样例复验；也可显式使用 `--rss-file 路径` 解析自备快照。Live 指令遇到 HTTP 202 等失败明确报告，不重试、不假装拿到新数据。可重复传入 `--reference-url` 比对已核验的发布方视频链接；不联网抓取该参数，也不按标题相似度凑数。
