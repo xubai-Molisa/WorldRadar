@@ -2,6 +2,10 @@ import { formatDuration, safeVideoUrl, validateEdition } from './edition.mjs';
 
 const status = document.querySelector('#edition');
 const list = document.querySelector('#videos');
+const end = document.querySelector('#end');
+const retry = document.querySelector('#retry');
+const network = document.querySelector('#network');
+
 function add(parent, type, text, className) {
   const node = document.createElement(type);
   if (text) node.textContent = text;
@@ -10,40 +14,77 @@ function add(parent, type, text, className) {
   return node;
 }
 
-try {
-  const result = await fetch('./playlist.json');
-  if (!result.ok) throw new Error('playlist unavailable');
-  const edition = await result.json();
-  const total = validateEdition(edition);
-  status.textContent = edition.videos.length
-    ? `手选样片 · ${edition.videos.length} 条 · ${formatDuration(total)} / 45:00`
-    : '这一期还没有合适的视频，不必刷新等更新。';
-  for (const v of edition.videos) {
-    const card = add(list, 'li');
-    add(card, 'p', v.category, 'meta');
-    add(card, 'h2', v.title);
-    add(card, 'p', `${v.creator} · ${formatDuration(v.seconds)}`, 'meta');
-    add(card, 'p', v.reason);
-    const actions = add(card, 'div', '', 'actions');
-    const url = safeVideoUrl(v.url);
-    const link = add(actions, 'a', '打开原视频');
-    link.href = url;
-    link.setAttribute('aria-label', `打开原视频：${v.title}`);
-    if (new URL(url).hostname === 'www.bilibili.com') {
-      const button = add(actions, 'button', '复制链接');
-      const notice = add(card, 'p', '', 'meta');
-      notice.setAttribute('role', 'status');
-      button.addEventListener('click', async () => {
-        try {
-          await navigator.clipboard.writeText(url);
-          notice.textContent = '已复制，可以打开焦点哔哩。';
-        } catch {
-          notice.textContent = '无法自动复制，可长按原视频链接复制。';
-        }
-      });
+function showNetwork() {
+  network.hidden = navigator.onLine;
+  network.textContent = navigator.onLine ? '' : '当前离线。若片单已缓存，仍可浏览；播放原视频需要联网。';
+}
+addEventListener('online', showNetwork);
+addEventListener('offline', showNetwork);
+showNetwork();
+
+function renderVideo(v) {
+  const card = document.createElement('li');
+  add(card, 'p', v.category, 'meta');
+  add(card, 'h2', v.title);
+  add(card, 'p', `${v.creator} · ${formatDuration(v.seconds)}`, 'meta');
+  add(card, 'p', v.reason);
+  const actions = add(card, 'div', '', 'actions');
+  const url = safeVideoUrl(v.url);
+  const link = add(actions, 'a', '打开原视频');
+  link.href = url;
+  link.setAttribute('aria-label', `打开原视频：${v.title}`);
+  const button = add(actions, 'button', '复制原链接');
+  button.type = 'button';
+  button.setAttribute('aria-label', `复制原链接：${v.title}`);
+  const notice = add(card, 'p', '', 'meta');
+  notice.setAttribute('role', 'status');
+  const manual = add(card, 'input', '', 'manual-copy');
+  manual.type = 'url';
+  manual.value = url;
+  manual.readOnly = true;
+  manual.hidden = true;
+  manual.setAttribute('aria-label', `可手动复制的原链接：${v.title}`);
+  button.addEventListener('click', async () => {
+    try {
+      await navigator.clipboard.writeText(url);
+      manual.hidden = true;
+      notice.textContent = new URL(url).hostname === 'www.bilibili.com'
+        ? '已复制，可打开焦点哔哩。' : '已复制原链接。';
+    } catch {
+      manual.hidden = false;
+      manual.focus();
+      manual.select();
+      notice.textContent = '未能自动复制。请长按选中的链接，选择复制。';
     }
+  });
+  return card;
+}
+
+async function load() {
+  retry.hidden = true;
+  end.hidden = true;
+  status.textContent = '正在读取手选样片…';
+  try {
+    const result = await fetch('./playlist.json', {signal: AbortSignal.timeout(8000)});
+    if (!result.ok) throw new Error('playlist unavailable');
+    const edition = await result.json();
+    const total = validateEdition(edition);
+    list.replaceChildren(...edition.videos.map(renderVideo));
+    status.textContent = edition.videos.length
+      ? `手选样片 · ${edition.videos.length} 条 · ${formatDuration(total)} / 45:00`
+      : '这一期还没有合适的视频，不必刷新等更新。';
+    end.hidden = false;
+  } catch {
+    status.textContent = navigator.onLine ? '片单没能加载。可以重试，不会换一批推荐。'
+      : '没有可用的本地片单，联网后再试。';
+    retry.hidden = false;
   }
-  document.querySelector('#end').hidden = false;
-} catch {
-  status.textContent = '片单暂时打不开，请检查网络后再试。';
+}
+
+retry.addEventListener('click', load);
+load();
+if ('serviceWorker' in navigator) {
+  navigator.serviceWorker.register('./sw.js').catch(() => {
+    // The prototype remains usable online when the device does not allow caching.
+  });
 }
