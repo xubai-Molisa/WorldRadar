@@ -32,3 +32,10 @@ test('only validated Bilibili paths are allowed to target stable FocuBili', () =
     assert.equal(focuBiliIntent(invalid), null);
   }
 });
+
+test('only the original Blender video watch path is supported', () => {
+  const valid = 'https://video.blender.org/videos/watch/1d07c26c-38e1-47ac-a086-1748813cd363';
+  assert.equal(safeVideoUrl(valid), valid);
+  assert.equal(safeVideoUrl('https://video.blender.org/about'), null);
+  assert.equal(safeVideoUrl(valid.replace('video.blender.org', 'video.blender.org.example.com')), null);
+});

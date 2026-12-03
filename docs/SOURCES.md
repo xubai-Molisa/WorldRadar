@@ -28,3 +28,9 @@ py -m unittest sources.test_probe -v
 - [发布方公布的 HD 视频 RSS](https://www.jpl.nasa.gov/rss/) 提供视频原页、发布时间和部分时长。2026-12-02 首次公开请求返回 HTTP 200，随后 Python CLI 与独立复查均收到 HTTP 202 空响应。以下计数基于首次抓取的 RSS 快照；前 20 条中 18 条有可解析时长，2 条因为缺时长而跳过。前 20 条里没有过去 180 天的新片，不适合充当今日新视频源，可作为有明确关联的背景素材候选。原响应 SHA-256 为 `15a2bfaaeecfd1452e1ec3dbd7210ee76348a8bca8e7be8e56b408ff8cfbd944`。
 - 只保留发布方 `/videos/` 原页与可核对的时长，不下载媒体。真实固定样本截取了前四项的最小字段：[月球协作车](https://www.jpl.nasa.gov/videos/nasas-cadre-mini-rovers-to-explore-the-moon-as-a-team/) 67 秒、[底片修复](https://www.jpl.nasa.gov/videos/preserving-the-past-restoring-damaged-photo-negatives/) 53 秒，另外两项缺时长。用同一原视频链接测试正例；同主题的任务介绍页、另一条实拍内容、无时长视频都是反例。这只能验证保守的链接匹配规则，不代表新闻与视频已经自动关联。
 - `py -m sources.video_discovery --live --as-of 2026-12-02` 探测真实 RSS，报告新旧子集，不写入今日片单。省略 `--live` 用仓库固定样例复验；也可显式使用 `--rss-file 路径` 解析自备快照。Live 指令遇到 HTTP 202 等失败明确报告，不重试、不假装拿到新数据。可重复传入 `--reference-url` 比对已核验的发布方视频链接；不联网抓取该参数，也不按标题相似度凑数。
+
+## 活跃视频试验：Blender 官方频道
+
+- [Blender Foundation 官方视频站](https://video.blender.org/about) 提供公开频道 [blender_channel](https://video.blender.org/c/blender_channel/videos)。用 [PeerTube 的频道视频列表](https://docs.joinpeertube.org/api-rest-reference/api/video.html) 请求最新 12 条，不登录、不下媒体、不再发布。仅接受该主机、该频道的本地公开非直播、非成人标记记录；URL 必须与该视频 UUID 对应。时长直接来自整数 duration。
+- 仅看运行日及向前 30 天（UTC 日期），拒绝未来日期；超长项目仍由选片的 2700 秒硬门拒绝。请求失败、结构错误或整页记录均无法核验时不发布；真实空清单则可保存为空。本轮不声称视频和其他资讯自动对应。
+- 2026-12-03 实际 API 返回 HTTP 200，公开频道 → SQLite → 网页链路试跑：一条官方原页、2305 秒；其余未填充到 45 分钟。JPL 接口保留为独立历史探针，不作为失败后填充来源。固定测试快照仅含前五条必要元数据。

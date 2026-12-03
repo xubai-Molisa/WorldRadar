@@ -1,5 +1,6 @@
 import { formatDuration, focuBiliIntent, safeVideoUrl, validateEdition } from './edition.mjs';
 
+const fromDb = new URLSearchParams(location.search).get('edition') === 'db';
 const status = document.querySelector('#edition');
 const list = document.querySelector('#videos');
 const end = document.querySelector('#end');
@@ -16,7 +17,7 @@ function add(parent, type, text, className) {
 
 function showNetwork() {
   network.hidden = navigator.onLine;
-  network.textContent = navigator.onLine ? '' : '当前离线。若片单已缓存，仍可浏览；播放原视频需要联网。';
+  network.textContent = navigator.onLine ? '' : (fromDb ? '当前离线。数据库片单需要连上服务。' : '当前离线。若片单已缓存，仍可浏览；播放原视频需要联网。');
 }
 addEventListener('online', showNetwork);
 addEventListener('offline', showNetwork);
@@ -69,20 +70,24 @@ function renderVideo(v) {
 async function load() {
   retry.hidden = true;
   end.hidden = true;
-  status.textContent = '正在读取手选样片…';
+  status.textContent = fromDb ? '正在读取数据库片单…' : '正在读取手选样片…';
   try {
-    const result = await fetch('./playlist.json', {signal: AbortSignal.timeout(8000)});
+    const result = await fetch(fromDb ? '/api/v1/today' : './playlist.json', {signal: AbortSignal.timeout(8000)});
     if (!result.ok) throw new Error('playlist unavailable');
     const edition = await result.json();
+    if (fromDb && (!['fixture','live'].includes(edition.mode) || !/^\d{4}-\d{2}-\d{2}$/.test(edition.day))) {
+      throw new Error('invalid database metadata');
+    }
     const total = validateEdition(edition);
+    const caption = !fromDb ? '手选样片' : edition.mode === 'fixture' ? '数据库演示' : '来源片单';
     list.replaceChildren(...edition.videos.map(renderVideo));
     status.textContent = edition.videos.length
-      ? `手选样片 · ${edition.videos.length} 条 · ${formatDuration(total)} / 45:00`
-      : '这一期还没有合适的视频，不必刷新等更新。';
+      ? `${caption} · ${edition.videos.length} 条 · ${formatDuration(total)} / 45:00`
+      : `${caption} · 这一期还没有合适的视频，不必刷新等更新。`;
     end.hidden = false;
   } catch {
     status.textContent = navigator.onLine ? '片单没能加载。可以重试，不会换一批推荐。'
-      : '没有可用的本地片单，联网后再试。';
+      : (fromDb ? '连上片单服务后再试。' : '没有可用的本地片单，联网后再试。');
     retry.hidden = false;
   }
 }

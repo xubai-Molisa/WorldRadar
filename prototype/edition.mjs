@@ -9,6 +9,8 @@ export function safeVideoUrl(value) {
     const u = new URL(value);
     if (u.protocol !== 'https:' || u.username || u.password || u.port) return null;
     if (u.hostname === 'www.ted.com' && /^\/talks\/[a-z0-9_]+\/?$/.test(u.pathname)) return u.href;
+    if (u.hostname === 'video.blender.org' && /^\/videos\/watch\/[0-9a-f]{8}(?:-[0-9a-f]{4}){3}-[0-9a-f]{12}$/.test(u.pathname)) return u.href;
+    if (u.hostname === 'www.jpl.nasa.gov' && /^\/videos\/[a-z0-9-]+\/?$/.test(u.pathname)) return u.href;
     if (u.hostname === 'www.bilibili.com' && /^\/video\/BV[a-zA-Z0-9]{10}\/?$/.test(u.pathname)) return u.href;
   } catch {}
   return null;

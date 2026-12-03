@@ -10,8 +10,8 @@ from time import monotonic, sleep
 from urllib.error import URLError
 from xml.etree import ElementTree
 
-from sources.video_discovery import URL, discover, recent
-from sources.probe import read_live
+from sources.blender import discover_blender
+from worldradar.rules import order
 
 FIXTURE = Path(__file__).resolve().parents[1] / "prototype" / "playlist.json"
 BUDGET = 2700
@@ -92,6 +92,8 @@ def publish(path, mode, day, load):
     if old is not None:
         return old
     candidates = load()
+    if mode == "live":
+        candidates = order(candidates, day, budget=BUDGET)
     chosen, seconds = select(candidates)
     result = dict(day=day.isoformat(), mode=mode, budget_seconds=BUDGET,
                   total_seconds=seconds, videos=chosen)
@@ -103,16 +105,6 @@ def publish(path, mode, day, load):
         saved = db.execute("SELECT payload FROM editions WHERE day=?", (day.isoformat(),)).fetchone()[0]
         db.commit()
         return json.loads(saved)
-
-
-def live_jpl(day):
-    status, body = read_live(URL)
-    if status != 200:
-        raise ValueError(f"JPL returned HTTP {status}; no edition published")
-    videos, skipped = discover(body)
-    if not videos and skipped:
-        raise ValueError("No usable provider rows; no edition published")
-    return sorted(recent(videos, day), key=lambda v: (v["published"], v["id"]), reverse=True)
 
 
 def main():
@@ -129,7 +121,7 @@ def main():
                 print("No edition for that day.", file=sys.stderr)
                 return 2
         else:
-            loader = fixture if args.mode == "fixture" else lambda: live_jpl(args.day)
+            loader = fixture if args.mode == "fixture" else lambda: discover_blender(args.day)
             value = publish(args.db, args.mode, args.day, loader)
     except (ValueError, OSError, URLError, sqlite3.Error, ElementTree.ParseError) as exc:
         print(str(exc), file=sys.stderr)
